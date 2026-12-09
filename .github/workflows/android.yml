@@ -28,26 +28,26 @@ jobs:
         with:
           gradle-version: '8.9'
       - run: gradle --no-daemon :app:assembleDebug
-      - run: cp app/build/outputs/apk/debug/app-debug.apk MedLibrary-0.6.0.apk
+      - run: cp app/build/outputs/apk/debug/app-debug.apk MedLibrary-0.7.0.apk
       - name: Compare installed-version signing certificates
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          gh release download v0.5.0 --pattern MedLibrary-0.5.0.apk --dir "$RUNNER_TEMP"
           SIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
-          OLD="$("$SIGNER" verify --print-certs "$RUNNER_TEMP/MedLibrary-0.5.0.apk" | grep "Signer #1 certificate SHA-256 digest:" | head -1)"
-          NEW="$("$SIGNER" verify --print-certs MedLibrary-0.6.0.apk | grep "Signer #1 certificate SHA-256 digest:" | head -1)"
-          echo "Previous: $OLD"
-          echo "Current: $NEW"
-          if [ "$OLD" = "$NEW" ] && [ -n "$OLD" ]; then echo "SIGNING_MATCH=true"; else echo "::warning::SIGNING_MATCH=false. Android cannot install over v0.5.0. Do not uninstall without backing up indexes."; fi
+          NEW="$("$SIGNER" verify --print-certs MedLibrary-0.7.0.apk | grep "Signer #1 certificate SHA-256 digest:" | head -1)"
+          for V in 0.5.0 0.6.0; do
+            gh release download "v$V" --pattern "MedLibrary-$V.apk" --dir "$RUNNER_TEMP"
+            OLD="$("$SIGNER" verify --print-certs "$RUNNER_TEMP/MedLibrary-$V.apk" | grep "Signer #1 certificate SHA-256 digest:" | head -1)"
+            if [ "$OLD" = "$NEW" ] && [ -n "$OLD" ]; then echo "SIGNING_MATCH $V=true"; else echo "::warning::SIGNING_MATCH $V=false. Back up before migrating."; fi
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: MedLibrary-APK
-          path: MedLibrary-0.6.0.apk
+          path: MedLibrary-0.7.0.apk
       - name: Publish test APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v0.6.0 >/dev/null 2>&1 || gh release create v0.6.0 --target "$GITHUB_SHA" --title 'MedLibrary 0.6.0 Preview' --notes 'Global book search, NEW badges, automatic discovery, preserved local indexes.' --prerelease
-          gh release upload v0.6.0 MedLibrary-0.6.0.apk --clobber
+          gh release view v0.7.0 >/dev/null 2>&1 || gh release create v0.7.0 --target "$GITHUB_SHA" --title 'MedLibrary 0.7.0 Preview' --notes 'Manual per-book indexing, largest-first order, page filters, preserved indexes.' --prerelease
+          gh release upload v0.7.0 MedLibrary-0.7.0.apk --clobber
