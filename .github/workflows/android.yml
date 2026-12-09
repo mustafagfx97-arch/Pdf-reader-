@@ -28,14 +28,14 @@ jobs:
         with:
           gradle-version: '8.9'
       - run: gradle --no-daemon :app:assembleDebug
-      - run: cp app/build/outputs/apk/debug/app-debug.apk MedLibrary-0.3.0.apk
+      - run: cp app/build/outputs/apk/debug/app-debug.apk MedLibrary-0.4.0.apk
       - uses: actions/upload-artifact@v4
         with:
           name: MedLibrary-APK
-          path: MedLibrary-0.3.0.apk
+          path: MedLibrary-0.4.0.apk
       - name: Publish test APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v0.3.0 >/dev/null 2>&1 || gh release create v0.3.0 --target "$GITHUB_SHA" --title 'MedLibrary 0.3.0 Preview' --notes 'PDF reader search, bookmarks, detected topics, offline medication dictionary, themes and immersive mode.' --prerelease
-          gh release upload v0.3.0 MedLibrary-0.3.0.apk --clobber
+          gh release view v0.4.0 >/dev/null 2>&1 || gh release create v0.4.0 --target "$GITHUB_SHA" --title 'MedLibrary 0.4.0 Preview' --notes 'Native Android 15+ text and internal links; redesigned navigator and pinch zoom.' --prerelease
+          gh release upload v0.4.0 MedLibrary-0.4.0.apk --clobber
