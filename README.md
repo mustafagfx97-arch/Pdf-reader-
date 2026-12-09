@@ -1,3 +1,7 @@
-# MedLibrary
+# MedLibrary 0.1.0 — Android preview
 
-Offline-first Android document library and PDF reader. No account, uploads, or automatic deletion. Development build: see Actions.
+Offline personal document library for Android 8+. Native Java UI. On Android 11+ grant All files access to scan shared storage. Android 8–10 uses storage permission. App does not have Internet permission and does not move, copy, or delete original documents.
+
+Implemented: recursive primary shared-storage scan; metadata and keyword-based medical classification; local SQLite page text search for text PDFs; limited text previews for Office ZIP formats and EPUB; external viewer for unsupported original formats; SHA-256 duplicate groups; PDF page renderer, zoom buttons, night inversion, go to page and saved position; favorites and recent files. Search currently caps display at 250 results and uses SQLite substring search. Android app-private folders and the Android folder are excluded. Files with no text layer require OCR, which is not implemented. No annotations, automatic version detection, rename, multi-tab reader, background incremental scheduling, or full Office formatting in this preview. Scans must be triggered manually or on startup; large libraries can take substantial time. Classification is heuristic, not AI. Test APK is debug-signed; future builds may require reinstall if keys change.
+
+Build: JDK 17, Android SDK 35, Gradle 8.9, run gradle :app:assembleDebug. GitHub Actions is configured to build and publish a preview APK. Device testing is still required.
